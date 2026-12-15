@@ -5,13 +5,13 @@ pdfjsLib.GlobalWorkerOptions.workerSrc =
 
 const i18n = {
   vi: {
-    subtitle: "Dán PDF / PPTX • Xem nội dung • Tải ảnh từng trang",
-    pasteBtn: "Dán file",
+    subtitle: "Dán PDF / PPTX / DOCX / XLSX / Ảnh • Tải ảnh & PDF từng trang",
+    pasteBtn: "Dán file / ảnh",
     openFile: "Chọn file",
-    dropTitle: "Thả file PDF hoặc PowerPoint (.pptx) vào đây",
-    heroTitle: "Dán (Ctrl+V) hoặc kéo thả file PDF / PowerPoint vào đây",
+    dropTitle: "Thả file PDF, PowerPoint, Word, Excel, Markdown hoặc Ảnh vào đây",
+    heroTitle: "Dán (Ctrl+V) hoặc kéo thả tài liệu & ảnh vào đây",
     heroDesc:
-      "Hỗ trợ <strong>.pdf</strong> và <strong>.pptx</strong>. Xử lý 100% trên trình duyệt, bảo mật tuyệt đối — không tải file lên server.",
+      "Hỗ trợ <strong>.pdf, .pptx, .docx, .xlsx, .csv, .md, .txt</strong> và <strong>ảnh chụp màn hình</strong>. Xử lý 100% trên trình duyệt, không tải file lên server.",
     chooseFromDevice: "Chọn file từ máy",
     tryDemo: "Thử với file mẫu",
     searchPlaceholder: "Tìm chữ trong trang...",
@@ -21,30 +21,37 @@ const i18n = {
     extractTextBtn: "Xem Text",
     selectAll: "Chọn tất cả",
     deselectAll: "Bỏ chọn",
+    invertSelect: "Đảo chọn",
     applyRange: "Chọn",
-    downloadZip: "Tải ảnh đã chọn (.ZIP)",
+    exportPdf: "Xuất .PDF",
+    downloadZip: "Tải ảnh (.ZIP)",
     extractedTextTitle: "Nội dung văn bản",
     copyAll: "Copy tất cả",
     downloadPage: "Tải ảnh trang này",
     selectedCount: (n) => `Đã chọn: ${n}`,
     pageLabel: (n) => `Trang ${n}`,
     slideLabel: (n) => `Slide ${n}`,
-    pagesUnit: (t, n) => `${n} ${t === "pdf" ? "trang" : "slide"}`,
+    sheetLabel: (n) => `Sheet ${n}`,
+    pagesUnit: (t, n) => {
+      const unit = t === "pptx" ? "slide" : t === "xlsx" ? "sheet" : "trang";
+      return `${n} ${unit}`;
+    },
     loadingDoc: "Đang đọc và dựng trang...",
     exportingZip: (i, total) => `Đang xuất ảnh ${i}/${total}...`,
+    exportingPdf: (i, total) => `Đang tạo PDF ${i}/${total}...`,
     copiedToast: "Đã sao chép văn bản!",
     noTextToast: "Trang này không có văn bản.",
-    unsupportedToast: "Chỉ hỗ trợ file .pdf hoặc .pptx (PowerPoint 2007+).",
-    pasteHintToast: "Nhấn Ctrl+V (hoặc Cmd+V) để dán file PDF / PPTX từ clipboard!",
+    unsupportedToast: "Định dạng chưa hỗ trợ. Hãy dùng PDF, PPTX, DOCX, XLSX, CSV, MD, TXT hoặc Ảnh.",
+    pasteHintToast: "Nhấn Ctrl+V (hoặc Cmd+V) để dán file hoặc ảnh chụp màn hình!",
   },
   en: {
-    subtitle: "Paste PDF / PPTX • View Content • Export Page Images",
-    pasteBtn: "Paste file",
+    subtitle: "Paste PDF / PPTX / DOCX / XLSX / Images • Export Pages & PDF",
+    pasteBtn: "Paste file / img",
     openFile: "Open file",
-    dropTitle: "Drop your PDF or PowerPoint (.pptx) file here",
-    heroTitle: "Paste (Ctrl+V) or drag & drop PDF / PowerPoint here",
+    dropTitle: "Drop PDF, PowerPoint, Word, Excel, Markdown or Images here",
+    heroTitle: "Paste (Ctrl+V) or drag & drop documents & images here",
     heroDesc:
-      "Supports <strong>.pdf</strong> and <strong>.pptx</strong>. 100% client-side in your browser — your files never leave your device.",
+      "Supports <strong>.pdf, .pptx, .docx, .xlsx, .csv, .md, .txt</strong> & <strong>screenshots</strong>. 100% client-side in your browser.",
     chooseFromDevice: "Choose file",
     tryDemo: "Try sample file",
     searchPlaceholder: "Search text...",
@@ -54,34 +61,43 @@ const i18n = {
     extractTextBtn: "View Text",
     selectAll: "Select all",
     deselectAll: "Deselect",
+    invertSelect: "Invert",
     applyRange: "Apply",
-    downloadZip: "Download selected (.ZIP)",
+    exportPdf: "Export .PDF",
+    downloadZip: "Download (.ZIP)",
     extractedTextTitle: "Extracted Text",
     copyAll: "Copy all",
     downloadPage: "Download this image",
     selectedCount: (n) => `Selected: ${n}`,
     pageLabel: (n) => `Page ${n}`,
     slideLabel: (n) => `Slide ${n}`,
-    pagesUnit: (t, n) => `${n} ${t === "pdf" ? "pages" : "slides"}`,
+    sheetLabel: (n) => `Sheet ${n}`,
+    pagesUnit: (t, n) => {
+      const unit = t === "pptx" ? "slides" : t === "xlsx" ? "sheets" : "pages";
+      return `${n} ${unit}`;
+    },
     loadingDoc: "Parsing and rendering...",
     exportingZip: (i, total) => `Exporting image ${i}/${total}...`,
+    exportingPdf: (i, total) => `Building PDF ${i}/${total}...`,
     copiedToast: "Copied to clipboard!",
     noTextToast: "No text found on this page.",
-    unsupportedToast: "Only .pdf and .pptx files are supported.",
-    pasteHintToast: "Press Ctrl+V (or Cmd+V) to paste a PDF / PPTX file from clipboard!",
+    unsupportedToast: "Unsupported format. Use PDF, PPTX, DOCX, XLSX, CSV, MD, TXT or Images.",
+    pasteHintToast: "Press Ctrl+V (or Cmd+V) to paste a file or screenshot!",
   },
 };
 
 const state = {
   lang: localStorage.getItem("docsnap_lang") || "vi",
   theme: localStorage.getItem("docsnap_theme") || "dark",
-  docType: null, // 'pdf' | 'pptx'
+  docType: null, // 'pdf' | 'pptx' | 'docx' | 'xlsx' | 'md' | 'txt' | 'image'
   fileName: "",
   fileSize: 0,
   pdfDoc: null,
   pptxDoc: null,
-  pages: [], // { index, text, notes?, selected, cardEl }
+  objectUrls: [],
+  pages: [], // { index, text, notes?, html?, imgUrl?, selected, cardEl }
   lightboxIdx: 0,
+  lightboxRotation: 0,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -109,7 +125,7 @@ function showToast(msg) {
   toast.textContent = msg;
   toast.classList.remove("hidden");
   clearTimeout(showToast._timer);
-  showToast._timer = setTimeout(() => toast.classList.add("hidden"), 2800);
+  showToast._timer = setTimeout(() => toast.classList.add("hidden"), 3000);
 }
 
 function setLoading(active, text = "") {
@@ -139,24 +155,25 @@ $("btnLang").addEventListener("click", () => {
 
 $("btnPasteHint").addEventListener("click", () => showToast(t("pasteHintToast")));
 
-// File Input, Drag & Drop, and Ctrl+V Paste
+// File Input, Drag & Drop, and Ctrl+V Paste (Files & Clipboard Screenshots)
 $("fileInput").addEventListener("change", (e) => {
-  if (e.target.files?.[0]) handleFile(e.target.files[0]);
+  if (e.target.files?.length) handleFiles(Array.from(e.target.files));
   e.target.value = "";
 });
 
 window.addEventListener("paste", (e) => {
   const items = e.clipboardData?.items;
   if (!items) return;
+  const files = [];
   for (const item of items) {
     if (item.kind === "file") {
       const file = item.getAsFile();
-      if (file) {
-        e.preventDefault();
-        handleFile(file);
-        return;
-      }
+      if (file) files.push(file);
     }
+  }
+  if (files.length) {
+    e.preventDefault();
+    handleFiles(files);
   }
 });
 
@@ -178,8 +195,9 @@ window.addEventListener("drop", (e) => {
   e.preventDefault();
   dragCounter = 0;
   $("dropOverlay").classList.add("hidden");
-  const file = e.dataTransfer?.files?.[0];
-  if (file) handleFile(file);
+  if (e.dataTransfer?.files?.length) {
+    handleFiles(Array.from(e.dataTransfer.files));
+  }
 });
 
 $("btnDemoPptx").addEventListener("click", async () => {
@@ -187,40 +205,73 @@ $("btnDemoPptx").addEventListener("click", async () => {
   const demoFile = new File([blob], "DocSnap-Demo.pptx", {
     type: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
   });
-  handleFile(demoFile);
+  handleFiles([demoFile]);
 });
 
-async function handleFile(file) {
-  const name = file.name.toLowerCase();
-  const isPdf = name.endsWith(".pdf") || file.type === "application/pdf";
-  const isPptx =
-    name.endsWith(".pptx") ||
-    file.type ===
-      "application/vnd.openxmlformats-officedocument.presentationml.presentation";
-
-  if (!isPdf && !isPptx) {
-    showToast(t("unsupportedToast"));
-    return;
-  }
-
-  // Cleanup previous document
+function resetWorkspace() {
   if (state.pptxDoc?.cleanup) state.pptxDoc.cleanup();
+  state.objectUrls.forEach((u) => URL.revokeObjectURL(u));
+  state.objectUrls = [];
   state.pdfDoc = null;
   state.pptxDoc = null;
   state.pages = [];
   $("pagesContainer").innerHTML = "";
+}
 
-  state.docType = isPdf ? "pdf" : "pptx";
-  state.fileName = file.name;
-  state.fileSize = file.size;
+function getFileCategory(file) {
+  const name = (file.name || "").toLowerCase();
+  const type = (file.type || "").toLowerCase();
+  if (name.endsWith(".pdf") || type === "application/pdf") return "pdf";
+  if (name.endsWith(".pptx") || type.includes("presentationml")) return "pptx";
+  if (name.endsWith(".docx") || type.includes("wordprocessingml")) return "docx";
+  if (
+    name.endsWith(".xlsx") ||
+    name.endsWith(".xls") ||
+    name.endsWith(".csv") ||
+    type.includes("spreadsheetml")
+  )
+    return "xlsx";
+  if (name.endsWith(".md") || name.endsWith(".markdown")) return "md";
+  if (name.endsWith(".txt") || name.endsWith(".json") || name.endsWith(".log") || type.startsWith("text/"))
+    return "txt";
+  if (type.startsWith("image/") || /\.(png|jpe?g|webp|gif|svg|bmp)$/i.test(name))
+    return "image";
+  return null;
+}
+
+async function handleFiles(files) {
+  if (!files.length) return;
+  const allImages = files.every((f) => getFileCategory(f) === "image");
+  const primary = files[0];
+  const cat = allImages ? "image" : getFileCategory(primary);
+
+  if (!cat) {
+    showToast(t("unsupportedToast"));
+    return;
+  }
+
+  resetWorkspace();
+  state.docType = cat;
+  state.fileName =
+    allImages && files.length > 1
+      ? `${files.length}_images`
+      : primary.name || `pasted-${Date.now()}.png`;
+  state.fileSize = files.reduce((sum, f) => sum + (f.size || 0), 0);
 
   setLoading(true, t("loadingDoc"));
   try {
-    const buffer = await file.arrayBuffer();
-    if (isPdf) {
-      await loadPdf(buffer);
-    } else {
-      await loadPptx(buffer);
+    if (cat === "pdf") {
+      await loadPdf(await primary.arrayBuffer());
+    } else if (cat === "pptx") {
+      await loadPptx(await primary.arrayBuffer());
+    } else if (cat === "docx") {
+      await loadDocx(await primary.arrayBuffer());
+    } else if (cat === "xlsx") {
+      await loadSpreadsheet(await primary.arrayBuffer());
+    } else if (cat === "md" || cat === "txt") {
+      await loadTextOrMarkdown(await primary.text(), cat === "md");
+    } else if (cat === "image") {
+      await loadImages(files);
     }
 
     $("emptyState").classList.add("hidden");
@@ -281,6 +332,143 @@ async function loadPptx(buffer) {
   }
 }
 
+function renderHtmlSheetToElement(htmlContent, targetWidth) {
+  const baseWidth = 794;
+  const scale = targetWidth / baseWidth;
+  const sheet = document.createElement("div");
+  sheet.className = "doc-page-sheet";
+  sheet.innerHTML = htmlContent;
+  sheet.style.transform = `scale(${scale})`;
+
+  const wrapper = document.createElement("div");
+  wrapper.style.width = `${targetWidth}px`;
+  wrapper.style.height = `${Math.round(560 * scale)}px`;
+  wrapper.style.overflow = "hidden";
+  wrapper.style.position = "relative";
+  wrapper.appendChild(sheet);
+  return { wrapper, sheet };
+}
+
+function chunkHtmlElements(containerEl, maxCharsPerPage = 1800) {
+  const chunks = [];
+  let currentHtml = "";
+  let currentText = "";
+
+  for (const child of containerEl.children) {
+    const html = child.outerHTML;
+    const txt = child.textContent || "";
+    if (currentText.length + txt.length > maxCharsPerPage && currentHtml) {
+      chunks.push({ html: currentHtml, text: currentText.trim() });
+      currentHtml = html;
+      currentText = txt + "\n";
+    } else {
+      currentHtml += html;
+      currentText += txt + "\n";
+    }
+  }
+  if (currentHtml || !chunks.length) {
+    chunks.push({ html: currentHtml || "<p>(Trống)</p>", text: currentText.trim() });
+  }
+  return chunks;
+}
+
+async function loadDocx(buffer) {
+  const result = await window.mammoth.convertToHtml({ arrayBuffer: buffer });
+  const temp = document.createElement("div");
+  temp.innerHTML = result.value;
+  const chunks = chunkHtmlElements(temp, 1800);
+
+  chunks.forEach((chunk, idx) => {
+    const { wrapper } = renderHtmlSheetToElement(chunk.html, 340);
+    const pageObj = {
+      index: idx + 1,
+      text: chunk.text,
+      html: chunk.html,
+      notes: "",
+      selected: false,
+    };
+    const card = buildPageCard(pageObj, wrapper);
+    pageObj.cardEl = card;
+    state.pages.push(pageObj);
+    $("pagesContainer").appendChild(card);
+  });
+}
+
+async function loadSpreadsheet(buffer) {
+  const wb = window.XLSX.read(buffer, { type: "array" });
+  wb.SheetNames.forEach((sheetName, idx) => {
+    const ws = wb.Sheets[sheetName];
+    const tableHtml = window.XLSX.utils.sheet_to_html(ws);
+    const csvText = window.XLSX.utils.sheet_to_csv(ws).trim();
+    const html = `<h3>${sheetName}</h3>${tableHtml}`;
+    const { wrapper } = renderHtmlSheetToElement(html, 340);
+    const pageObj = {
+      index: idx + 1,
+      text: `[${sheetName}]\n${csvText}`,
+      html,
+      notes: "",
+      selected: false,
+    };
+    const card = buildPageCard(pageObj, wrapper);
+    pageObj.cardEl = card;
+    state.pages.push(pageObj);
+    $("pagesContainer").appendChild(card);
+  });
+}
+
+async function loadTextOrMarkdown(text, isMarkdown) {
+  const temp = document.createElement("div");
+  if (isMarkdown) {
+    temp.innerHTML = window.marked.parse(text);
+  } else {
+    const lines = text.split(/\r?\n/);
+    const linesPerPage = 35;
+    for (let i = 0; i < lines.length; i += linesPerPage) {
+      const slice = lines.slice(i, i + linesPerPage).join("\n");
+      const pre = document.createElement("pre");
+      pre.textContent = slice;
+      temp.appendChild(pre);
+    }
+  }
+  const chunks = chunkHtmlElements(temp, 1800);
+  chunks.forEach((chunk, idx) => {
+    const { wrapper } = renderHtmlSheetToElement(chunk.html, 340);
+    const pageObj = {
+      index: idx + 1,
+      text: chunk.text,
+      html: chunk.html,
+      notes: "",
+      selected: false,
+    };
+    const card = buildPageCard(pageObj, wrapper);
+    pageObj.cardEl = card;
+    state.pages.push(pageObj);
+    $("pagesContainer").appendChild(card);
+  });
+}
+
+async function loadImages(files) {
+  files.forEach((file, idx) => {
+    const url = URL.createObjectURL(file);
+    state.objectUrls.push(url);
+    const img = document.createElement("img");
+    img.src = url;
+    img.className = "page-img-preview";
+
+    const pageObj = {
+      index: idx + 1,
+      text: file.name || `Image ${idx + 1}`,
+      imgUrl: url,
+      notes: "",
+      selected: false,
+    };
+    const card = buildPageCard(pageObj, img);
+    pageObj.cardEl = card;
+    state.pages.push(pageObj);
+    $("pagesContainer").appendChild(card);
+  });
+}
+
 function buildPageCard(pageObj, previewEl) {
   const card = document.createElement("article");
   card.className = "page-card";
@@ -290,7 +478,6 @@ function buildPageCard(pageObj, previewEl) {
   thumbWrap.className = "page-thumb-wrap";
   thumbWrap.appendChild(previewEl);
 
-  // Selection checkbox
   const cbWrap = document.createElement("label");
   cbWrap.className = "page-checkbox-wrap";
   cbWrap.addEventListener("click", (e) => e.stopPropagation());
@@ -303,19 +490,20 @@ function buildPageCard(pageObj, previewEl) {
   });
   const labelText = document.createElement("span");
   labelText.textContent =
-    state.docType === "pdf" ? `#${pageObj.index}` : `S${pageObj.index}`;
+    state.docType === "pptx" ? `S${pageObj.index}` : `#${pageObj.index}`;
   cbWrap.append(cb, labelText);
   thumbWrap.appendChild(cbWrap);
 
   thumbWrap.addEventListener("click", () => openLightbox(pageObj.index - 1));
 
-  // Footer
   const footer = document.createElement("div");
   footer.className = "page-card-footer";
 
   const snippet = document.createElement("span");
   snippet.className = "page-snippet";
-  snippet.textContent = pageObj.text || (state.docType === "pdf" ? t("pageLabel", pageObj.index) : t("slideLabel", pageObj.index));
+  snippet.textContent =
+    pageObj.text ||
+    (state.docType === "pptx" ? t("slideLabel", pageObj.index) : t("pageLabel", pageObj.index));
 
   const actions = document.createElement("div");
   actions.className = "page-actions";
@@ -342,10 +530,11 @@ function buildPageCard(pageObj, previewEl) {
   return card;
 }
 
-// Render high-res image Blob for a given page/slide
+// Render high-res image Blob for any page type
 async function renderPageToBlob(pageIndex, format = "png", scale = 2) {
   const mime = format === "jpeg" ? "image/jpeg" : format === "webp" ? "image/webp" : "image/png";
   const quality = format === "png" ? undefined : 0.92;
+  const pageObj = state.pages[pageIndex - 1];
 
   if (state.docType === "pdf") {
     const page = await state.pdfDoc.getPage(pageIndex);
@@ -360,7 +549,28 @@ async function renderPageToBlob(pageIndex, format = "png", scale = 2) {
     }
     await page.render({ canvasContext: ctx, viewport }).promise;
     return await new Promise((res) => canvas.toBlob(res, mime, quality));
-  } else {
+  }
+
+  if (state.docType === "image") {
+    const img = new Image();
+    img.src = pageObj.imgUrl;
+    await new Promise((res, rej) => {
+      img.onload = res;
+      img.onerror = rej;
+    });
+    const canvas = document.createElement("canvas");
+    canvas.width = img.naturalWidth * (scale > 1 ? 1 : 1);
+    canvas.height = img.naturalHeight * (scale > 1 ? 1 : 1);
+    const ctx = canvas.getContext("2d");
+    if (format === "jpeg") {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return await new Promise((res) => canvas.toBlob(res, mime, quality));
+  }
+
+  if (state.docType === "pptx") {
     const slide = state.pptxDoc.slides[pageIndex - 1];
     const { wrapper, stage } = window.PptxEngine.renderSlideToElement(slide, slide.widthPx);
     stage.style.transform = "none";
@@ -380,6 +590,25 @@ async function renderPageToBlob(pageIndex, format = "png", scale = 2) {
     } finally {
       document.body.removeChild(wrapper);
     }
+  }
+
+  // DOCX / XLSX / MD / TXT rendered sheet
+  const sheet = document.createElement("div");
+  sheet.className = "doc-page-sheet";
+  sheet.innerHTML = pageObj.html;
+  sheet.style.position = "fixed";
+  sheet.style.left = "-99999px";
+  sheet.style.top = "0";
+  document.body.appendChild(sheet);
+  try {
+    const canvas = await window.html2canvas(sheet, {
+      scale,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+    });
+    return await new Promise((res) => canvas.toBlob(res, mime, quality));
+  } finally {
+    document.body.removeChild(sheet);
   }
 }
 
@@ -419,6 +648,54 @@ $("btnDownloadZip").addEventListener("click", async () => {
   }
 });
 
+// Export Selected Pages to a New PDF
+$("btnExportPdf").addEventListener("click", async () => {
+  const selected = state.pages.filter((p) => p.selected);
+  if (!selected.length) return;
+  const scale = parseInt($("exportScale").value, 10);
+  const baseName = state.fileName.replace(/\.[^.]+$/, "");
+  const { jsPDF } = window.jspdf;
+
+  setLoading(true, t("exportingPdf", 0, selected.length));
+  try {
+    let pdf = null;
+    for (let i = 0; i < selected.length; i++) {
+      const p = selected[i];
+      $("loadingText").textContent = t("exportingPdf", i + 1, selected.length);
+      const blob = await renderPageToBlob(p.index, "jpeg", scale);
+      const dataUrl = await blobToDataUrl(blob);
+      const dims = await getImageDimensions(dataUrl);
+      const orientation = dims.width > dims.height ? "l" : "p";
+
+      if (!pdf) {
+        pdf = new jsPDF({ orientation, unit: "px", format: [dims.width, dims.height] });
+      } else {
+        pdf.addPage([dims.width, dims.height], orientation);
+      }
+      pdf.addImage(dataUrl, "JPEG", 0, 0, dims.width, dims.height);
+    }
+    pdf.save(`${baseName}_selected.pdf`);
+  } finally {
+    setLoading(false);
+  }
+});
+
+function blobToDataUrl(blob) {
+  return new Promise((res) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.readAsDataURL(blob);
+  });
+}
+
+function getImageDimensions(src) {
+  return new Promise((res) => {
+    const img = new Image();
+    img.onload = () => res({ width: img.naturalWidth, height: img.naturalHeight });
+    img.src = src;
+  });
+}
+
 function triggerDownload(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -442,10 +719,19 @@ function updateSelectedCounter() {
   const count = state.pages.filter((p) => p.selected).length;
   $("selectedCounter").textContent = t("selectedCount", count);
   $("btnDownloadZip").disabled = count === 0;
+  $("btnExportPdf").disabled = count === 0;
 }
 
 $("btnSelectAll").addEventListener("click", () => setAllSelected(true));
 $("btnDeselectAll").addEventListener("click", () => setAllSelected(false));
+$("btnInvertSelect").addEventListener("click", () => {
+  state.pages.forEach((p) => {
+    p.selected = !p.selected;
+    p.cardEl.classList.toggle("selected", p.selected);
+    p.cardEl.querySelector('input[type="checkbox"]').checked = p.selected;
+  });
+  updateSelectedCounter();
+});
 
 $("btnApplyRange").addEventListener("click", () => {
   const raw = $("rangeInput").value.trim();
@@ -509,7 +795,7 @@ function renderTextPanel() {
     block.className = "text-block";
     const head = document.createElement("div");
     head.className = "text-block-head";
-    head.innerHTML = `<span>${state.docType === "pdf" ? t("pageLabel", p.index) : t("slideLabel", p.index)}</span>`;
+    head.innerHTML = `<span>${state.docType === "pptx" ? t("slideLabel", p.index) : t("pageLabel", p.index)}</span>`;
     const pre = document.createElement("pre");
     pre.textContent = p.text || "—";
     block.append(head, pre);
@@ -527,7 +813,7 @@ function renderTextPanel() {
 function buildCombinedText(asMarkdown = false) {
   return state.pages
     .map((p) => {
-      const title = `${state.docType === "pdf" ? "Page" : "Slide"} ${p.index}`;
+      const title = `${state.docType === "pptx" ? "Slide" : "Page"} ${p.index}`;
       const header = asMarkdown ? `## ${title}\n\n` : `=== ${title} ===\n`;
       const notes = p.notes ? `\n\n> Notes: ${p.notes}` : "";
       return `${header}${p.text || ""}${notes}`;
@@ -558,6 +844,10 @@ $("btnNextSlide").addEventListener("click", () => stepLightbox(1));
 $("btnLightboxDownload").addEventListener("click", () => {
   downloadSinglePage(state.lightboxIdx + 1);
 });
+$("btnLightboxRotate").addEventListener("click", () => {
+  state.lightboxRotation = (state.lightboxRotation + 90) % 360;
+  $("lightboxContent").style.transform = `rotate(${state.lightboxRotation}deg)`;
+});
 
 window.addEventListener("keydown", (e) => {
   if ($("lightbox").classList.contains("hidden")) return;
@@ -568,6 +858,8 @@ window.addEventListener("keydown", (e) => {
 
 async function openLightbox(idx) {
   state.lightboxIdx = idx;
+  state.lightboxRotation = 0;
+  $("lightboxContent").style.transform = "none";
   $("lightbox").classList.remove("hidden");
   await renderLightboxPage();
 }
@@ -581,6 +873,8 @@ async function stepLightbox(delta) {
   const next = state.lightboxIdx + delta;
   if (next < 0 || next >= state.pages.length) return;
   state.lightboxIdx = next;
+  state.lightboxRotation = 0;
+  $("lightboxContent").style.transform = "none";
   await renderLightboxPage();
 }
 
@@ -591,6 +885,8 @@ async function renderLightboxPage() {
   container.innerHTML = "";
 
   const maxW = Math.min(window.innerWidth - 140, 1100);
+  const pageObj = state.pages[state.lightboxIdx];
+
   if (state.docType === "pdf") {
     const page = await state.pdfDoc.getPage(pageNum);
     const baseVp = page.getViewport({ scale: 1 });
@@ -601,11 +897,25 @@ async function renderLightboxPage() {
     canvas.height = vp.height;
     await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
     container.appendChild(canvas);
-  } else {
+  } else if (state.docType === "pptx") {
     const slide = state.pptxDoc.slides[state.lightboxIdx];
     const targetW = Math.min(maxW, (window.innerHeight - 130) * (slide.widthPx / slide.heightPx));
     const { wrapper } = window.PptxEngine.renderSlideToElement(slide, targetW);
     container.appendChild(wrapper);
+  } else if (state.docType === "image") {
+    const img = document.createElement("img");
+    img.src = pageObj.imgUrl;
+    img.style.maxWidth = "90vw";
+    img.style.maxHeight = "82vh";
+    img.style.objectFit = "contain";
+    container.appendChild(img);
+  } else {
+    const sheet = document.createElement("div");
+    sheet.className = "doc-page-sheet";
+    sheet.innerHTML = pageObj.html;
+    sheet.style.maxHeight = "82vh";
+    sheet.style.overflowY = "auto";
+    container.appendChild(sheet);
   }
 }
 

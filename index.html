@@ -3,12 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DocSnap — Xem & Tải Ảnh PDF / PowerPoint</title>
+  <title>DocSnap — Xem & Tải Ảnh PDF / PowerPoint / Word / Excel</title>
   <link rel="stylesheet" href="styles.css" />
   <!-- JSZip for PPTX parsing & ZIP export -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-  <!-- html2canvas for exporting rendered PPTX slides as images -->
+  <!-- html2canvas for exporting rendered slides/docs as images -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Mammoth for DOCX -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
+  <!-- SheetJS for XLSX / XLS / CSV -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- Marked for Markdown -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+  <!-- jsPDF for exporting selected pages to PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
   <!-- Global Drag & Drop Overlay -->
@@ -19,7 +27,7 @@
         <polyline points="17 8 12 3 7 8" />
         <line x1="12" y1="3" x2="12" y2="15" />
       </svg>
-      <p data-i18n="dropTitle">Thả file PDF hoặc PowerPoint (.pptx) vào đây</p>
+      <p data-i18n="dropTitle">Thả file PDF, PowerPoint, Word, Excel, Markdown hoặc Ảnh vào đây</p>
     </div>
   </div>
 
@@ -34,13 +42,13 @@
       </div>
       <div>
         <h1>DocSnap</h1>
-        <span class="subtitle" data-i18n="subtitle">Dán PDF / PPTX • Xem nội dung • Tải ảnh từng trang</span>
+        <span class="subtitle" data-i18n="subtitle">Dán PDF / PPTX / DOCX / XLSX / Ảnh • Tải ảnh & PDF từng trang</span>
       </div>
     </div>
 
     <div class="topbar-actions">
       <button id="btnPasteHint" class="btn btn-ghost" title="Ctrl+V">
-        <kbd>Ctrl+V</kbd> <span data-i18n="pasteBtn">Dán file</span>
+        <kbd>Ctrl+V</kbd> <span data-i18n="pasteBtn">Dán file / ảnh</span>
       </button>
       <label class="btn btn-primary" for="fileInput">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -50,7 +58,13 @@
         </svg>
         <span data-i18n="openFile">Chọn file</span>
       </label>
-      <input type="file" id="fileInput" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden />
+      <input
+        type="file"
+        id="fileInput"
+        multiple
+        accept=".pdf,.pptx,.docx,.xlsx,.xls,.csv,.md,.txt,.png,.jpg,.jpeg,.webp,.gif,.svg,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/*"
+        hidden
+      />
 
       <button id="btnLang" class="btn btn-icon" title="VI / EN">VI</button>
       <button id="btnTheme" class="btn btn-icon" title="Đổi giao diện Sáng/Tối">
@@ -73,21 +87,21 @@
           <polyline points="9 15 12 12 15 15" />
         </svg>
       </div>
-      <h2 data-i18n="heroTitle">Dán (Ctrl+V) hoặc kéo thả file PDF / PowerPoint vào đây</h2>
+      <h2 data-i18n="heroTitle">Dán (Ctrl+V) hoặc kéo thả tài liệu & ảnh vào đây</h2>
       <p class="hero-desc" data-i18n="heroDesc">
-        Hỗ trợ <strong>.pdf</strong> và <strong>.pptx</strong>. Xử lý 100% trên trình duyệt, bảo mật tuyệt đối — không tải file lên server.
+        Hỗ trợ <strong>.pdf, .pptx, .docx, .xlsx, .csv, .md, .txt</strong> và <strong>ảnh chụp màn hình</strong>. Xử lý 100% trên trình duyệt, không tải file lên server.
       </p>
       <div class="hero-buttons">
         <label class="btn btn-primary btn-lg" for="fileInput" data-i18n="chooseFromDevice">Chọn file từ máy</label>
         <button id="btnDemoPptx" class="btn btn-outline btn-lg" data-i18n="tryDemo">Thử với file mẫu</button>
       </div>
       <div class="feature-pills">
-        <span class="pill">📋 Ctrl+V Paste File</span>
+        <span class="pill">📋 Ctrl+V File & Screenshot</span>
+        <span class="pill">📄 PDF • PPTX • DOCX • XLSX • MD</span>
         <span class="pill">🖼️ PNG / JPG / WebP (1x–3x)</span>
-        <span class="pill">📦 Tải hàng loạt (.ZIP)</span>
+        <span class="pill">📦 Tải .ZIP & Xuất .PDF mới</span>
         <span class="pill">📝 Trích xuất Text & Notes</span>
-        <span class="pill">🔍 Tìm kiếm nội dung</span>
-        <span class="pill">🖥️ Chế độ trình chiếu</span>
+        <span class="pill">🖥️ Trình chiếu & Xoay trang</span>
       </div>
     </div>
   </main>
@@ -127,6 +141,7 @@
       <div class="selection-controls">
         <button id="btnSelectAll" class="btn btn-xs btn-ghost" data-i18n="selectAll">Chọn tất cả</button>
         <button id="btnDeselectAll" class="btn btn-xs btn-ghost" data-i18n="deselectAll">Bỏ chọn</button>
+        <button id="btnInvertSelect" class="btn btn-xs btn-ghost" data-i18n="invertSelect">Đảo chọn</button>
         <div class="range-select">
           <input id="rangeInput" type="text" placeholder="VD: 1-3, 5" title="Nhập khoảng trang cần chọn" />
           <button id="btnApplyRange" class="btn btn-xs btn-outline" data-i18n="applyRange">Chọn</button>
@@ -145,13 +160,14 @@
           <option value="2" selected>2x (HD)</option>
           <option value="3">3x (Ultra)</option>
         </select>
+        <button id="btnExportPdf" class="btn btn-sm btn-outline" disabled data-i18n="exportPdf">Xuất .PDF</button>
         <button id="btnDownloadZip" class="btn btn-sm btn-primary" disabled>
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
-          <span data-i18n="downloadZip">Tải ảnh đã chọn (.ZIP)</span>
+          <span data-i18n="downloadZip">Tải ảnh (.ZIP)</span>
         </button>
       </div>
     </div>
@@ -180,6 +196,7 @@
     <div class="lightbox-topbar">
       <span id="lightboxCounter">1 / 1</span>
       <div class="lightbox-actions">
+        <button id="btnLightboxRotate" class="btn btn-sm btn-ghost" title="Xoay 90°">↻ 90°</button>
         <button id="btnLightboxDownload" class="btn btn-sm btn-primary" data-i18n="downloadPage">Tải ảnh trang này</button>
         <button id="btnLightboxClose" class="btn btn-sm btn-ghost">Esc ✕</button>
       </div>
