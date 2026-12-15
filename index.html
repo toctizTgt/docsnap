@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DocSnap — Xem & Tải Ảnh PDF / PowerPoint</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- JSZip for PPTX parsing & ZIP export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <!-- html2canvas for exporting rendered PPTX slides as images -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <!-- Global Drag & Drop Overlay -->
+  <div id="dropOverlay" class="drop-overlay hidden">
+    <div class="drop-overlay-box">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+        <polyline points="17 8 12 3 7 8" />
+        <line x1="12" y1="3" x2="12" y2="15" />
+      </svg>
+      <p data-i18n="dropTitle">Thả file PDF hoặc PowerPoint (.pptx) vào đây</p>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="3" />
+          <path d="M7 8h10M7 12h6M7 16h8" />
+        </svg>
+      </div>
+      <div>
+        <h1>DocSnap</h1>
+        <span class="subtitle" data-i18n="subtitle">Dán PDF / PPTX • Xem nội dung • Tải ảnh từng trang</span>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="btnPasteHint" class="btn btn-ghost" title="Ctrl+V">
+        <kbd>Ctrl+V</kbd> <span data-i18n="pasteBtn">Dán file</span>
+      </button>
+      <label class="btn btn-primary" for="fileInput">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
+        <span data-i18n="openFile">Chọn file</span>
+      </label>
+      <input type="file" id="fileInput" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden />
+
+      <button id="btnLang" class="btn btn-icon" title="VI / EN">VI</button>
+      <button id="btnTheme" class="btn btn-icon" title="Đổi giao diện Sáng/Tối">
+        <svg id="iconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5" />
+          <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Empty / Landing Zone -->
+  <main id="emptyState" class="empty-state">
+    <div id="pasteZone" class="paste-zone" tabindex="0">
+      <div class="paste-icon">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <polyline points="9 15 12 12 15 15" />
+        </svg>
+      </div>
+      <h2 data-i18n="heroTitle">Dán (Ctrl+V) hoặc kéo thả file PDF / PowerPoint vào đây</h2>
+      <p class="hero-desc" data-i18n="heroDesc">
+        Hỗ trợ <strong>.pdf</strong> và <strong>.pptx</strong>. Xử lý 100% trên trình duyệt, bảo mật tuyệt đối — không tải file lên server.
+      </p>
+      <div class="hero-buttons">
+        <label class="btn btn-primary btn-lg" for="fileInput" data-i18n="chooseFromDevice">Chọn file từ máy</label>
+        <button id="btnDemoPptx" class="btn btn-outline btn-lg" data-i18n="tryDemo">Thử với file mẫu</button>
+      </div>
+      <div class="feature-pills">
+        <span class="pill">📋 Ctrl+V Paste File</span>
+        <span class="pill">🖼️ PNG / JPG / WebP (1x–3x)</span>
+        <span class="pill">📦 Tải hàng loạt (.ZIP)</span>
+        <span class="pill">📝 Trích xuất Text & Notes</span>
+        <span class="pill">🔍 Tìm kiếm nội dung</span>
+        <span class="pill">🖥️ Chế độ trình chiếu</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Workspace (shown after loading a file) -->
+  <section id="workspace" class="workspace hidden">
+    <!-- Document Info & Toolbar -->
+    <div class="toolbar">
+      <div class="doc-meta">
+        <span id="docBadge" class="badge">PDF</span>
+        <strong id="docName" class="doc-name">document.pdf</strong>
+        <span id="docStats" class="doc-stats">0 trang • 0 MB</span>
+      </div>
+
+      <div class="toolbar-controls">
+        <div class="search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="Tìm chữ trong trang..." data-i18n-placeholder="searchPlaceholder" />
+          <span id="searchCount" class="search-count"></span>
+        </div>
+
+        <div class="view-toggle">
+          <button id="btnGridView" class="btn btn-sm active" data-i18n="gridView">Lưới</button>
+          <button id="btnListView" class="btn btn-sm" data-i18n="listView">Danh sách</button>
+        </div>
+
+        <button id="btnPresent" class="btn btn-sm btn-outline" data-i18n="presentBtn">Trình chiếu</button>
+        <button id="btnToggleTextPanel" class="btn btn-sm btn-outline" data-i18n="extractTextBtn">Xem Text</button>
+      </div>
+    </div>
+
+    <!-- Selection & Export Bar -->
+    <div class="export-bar">
+      <div class="selection-controls">
+        <button id="btnSelectAll" class="btn btn-xs btn-ghost" data-i18n="selectAll">Chọn tất cả</button>
+        <button id="btnDeselectAll" class="btn btn-xs btn-ghost" data-i18n="deselectAll">Bỏ chọn</button>
+        <div class="range-select">
+          <input id="rangeInput" type="text" placeholder="VD: 1-3, 5" title="Nhập khoảng trang cần chọn" />
+          <button id="btnApplyRange" class="btn btn-xs btn-outline" data-i18n="applyRange">Chọn</button>
+        </div>
+        <span id="selectedCounter" class="selected-counter">Đã chọn: 0</span>
+      </div>
+
+      <div class="export-controls">
+        <select id="exportFormat" class="select-sm" title="Định dạng ảnh">
+          <option value="png">PNG</option>
+          <option value="jpeg">JPEG</option>
+          <option value="webp">WebP</option>
+        </select>
+        <select id="exportScale" class="select-sm" title="Độ phân giải">
+          <option value="1">1x</option>
+          <option value="2" selected>2x (HD)</option>
+          <option value="3">3x (Ultra)</option>
+        </select>
+        <button id="btnDownloadZip" class="btn btn-sm btn-primary" disabled>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span data-i18n="downloadZip">Tải ảnh đã chọn (.ZIP)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content Split: Pages Grid + Optional Text Drawer -->
+    <div class="workspace-body">
+      <div id="pagesContainer" class="pages-grid"></div>
+
+      <aside id="textPanel" class="text-panel hidden">
+        <div class="text-panel-header">
+          <h3 data-i18n="extractedTextTitle">Nội dung văn bản</h3>
+          <div class="text-panel-actions">
+            <button id="btnCopyAllText" class="btn btn-xs btn-outline" data-i18n="copyAll">Copy tất cả</button>
+            <button id="btnDownloadTxt" class="btn btn-xs btn-outline">.TXT</button>
+            <button id="btnDownloadMd" class="btn btn-xs btn-outline">.MD</button>
+            <button id="btnCloseTextPanel" class="btn btn-xs btn-ghost">✕</button>
+          </div>
+        </div>
+        <div id="textPanelContent" class="text-panel-content"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Fullscreen Presentation / Lightbox Modal -->
+  <div id="lightbox" class="lightbox hidden">
+    <div class="lightbox-topbar">
+      <span id="lightboxCounter">1 / 1</span>
+      <div class="lightbox-actions">
+        <button id="btnLightboxDownload" class="btn btn-sm btn-primary" data-i18n="downloadPage">Tải ảnh trang này</button>
+        <button id="btnLightboxClose" class="btn btn-sm btn-ghost">Esc ✕</button>
+      </div>
+    </div>
+    <div class="lightbox-stage">
+      <button id="btnPrevSlide" class="nav-arrow nav-prev">‹</button>
+      <div id="lightboxContent" class="lightbox-content"></div>
+      <button id="btnNextSlide" class="nav-arrow nav-next">›</button>
+    </div>
+  </div>
+
+  <!-- Loading & Toast -->
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="spinner"></div>
+    <p id="loadingText">Đang xử lý...</p>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="pptx-parser.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
